@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acta de Lliurament de Claus</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+        
+        * {
+            font-family: 'Montserrat', sans-serif;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f5f5f5;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h2 {
+            color: #34495e;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .data-row {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        .data-label {
+            font-weight: 600;
+            min-width: 120px;
+            color: #2c3e50;
+        }
+        
+        .data-value {
+            flex: 1;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        
+        .signature-area {
+            border: 2px solid #3498db;
+            border-radius: 4px;
+            padding: 15px;
+            text-align: center;
+            margin: 15px 0;
+            background: #f0f8ff;
+        }
+        
+        #signatureCanvas {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: crosshair;
+            display: block;
+            margin: 10px auto;
+            background: white;
+            touch-action: none;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        #photoPreview {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 4px;
+            margin: 10px auto;
+            display: none;
+            border: 1px solid #ddd;
+        }
+        
+        #dniInput {
+            width: 200px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        #dateInput {
+            width: 150px;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .signature-line {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .signature-line span {
+            flex: 1;
+            border-bottom: 1px solid #000;
+            height: 2px;
+            margin: 0 10px;
+        }
+        
+        .date {
+            text-align: right;
+            font-style: italic;
+            margin-top: 20px;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+            
+            .button-group, #dniInput, #photoPreview, #signatureCanvas, #takePhoto, #clearSignature, #dateInput, #cameraPermission {
+                display: none;
+            }
+            
+            #signatureImage {
+                display: block !important;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                margin: 10px auto;
+            }
+            
+            #photoInAct {
+                display: block !important;
+                max-width: 150px;
+                border: 1px solid #ddd;
+                border-radius: 4px;
+                margin: 10px auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ACTA DE LLIURAMENT DE CLAUS</h1>
+        
+        <div class="section">
+            <h2>DADES DE L'ENTREGADOR</h2>
+            <div class="data-row">
+                <div class="data-label">Nom:</div>
+                <div class="data-value">Xavier Pizarro González</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">DNI:</div>
+                <div class="data-value">47951473S</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Domicili:</div>
+                <div class="data-value">Cornellà de Llobregat</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>DADES DEL RECEPTOR</h2>
+            <div class="data-row">
+                <div class="data-label">Nom:</div>
+                <div class="data-value" id="receiverName">Sr. Francisco Lao</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Càrrec:</div>
+                <div class="data-value" id="receiverPosition">President del Club</div>
+            </div>
+            <div class="data-row">
+                <div class="data-label">Entitat:</div>
+                <div class="data-value" id="receiverEntity">Basquet Femeni Cornella</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>OBJECTE DEL LLIURAMENT</h2>
+            <p>L'entrega de les claus corresponents a les instal·lacions del <strong>Pavello de Can Carbonell</strong>, situat a <strong>C/ Mariano Benlliure S/N, Cornellà de Llobregat 08940</strong>.</p>
+        </div>
+        
+        <div class="section">
+            <p>En data d'avui, el Sr. Xavier Pizarro González fa lliurament formal de les claus de l'immoble esmentat al Sr. <span id="receiverNameInAct">Sr. Francisco Lao</span>, qui les rep en la seva qualitat de <span id="receiverPositionInAct">President del Club</span> de <span id="receiverEntityInAct">Basquet Femeni Cornella</span>. Amb aquest acte, el receptor es fa responsable de la custòdia i l'ús de les mateixes a partir d'aquest moment.</p>
+        </div>
+        
+        <div class="section">
+            <h2>Dades de verificació del receptor</h2>
+            <div class="data-row">
+                <div class="data-label">DNI:</div>
+                <input type="text" id="dniInput" placeholder="Introdueixi el DNI" maxlength=9>
+            </div>
+            
+            <div class="signature-area">
+                <p>Firma del receptor:</p>
+                <canvas id="signatureCanvas" width="400" height="150"></canvas>
+                <div class="button-group">
+                    <button id="clearSignature">Esborrar firma</button>
+                    <button id="takePhoto">Confirmar entrega</button>
+                </div>
+                <img id="photoPreview" style="display: none;">
+                <img id="signatureImage" style="display: none;">
+                <img id="photoInAct" style="display: none;">
+            </div>
+        </div>
+        
+        <div class="section">
+            <p>Perquè consti als efectes oportuns, ambdues parts signen aquest document per duplicat a Cornellà de Llobregat, a <span id="currentDate"></span>.</p>
+            
+            <div class="signature-line">
+                <div>Signat (Entregador):</div>
+                <div></div>
+            </div>
+            
+            <div class="signature-line">
+                <div>Signat (Receptor):</div>
+                <div></div>
+            </div>
+            
+            <div style="margin-top: 20px; text-align: center;">
+                <p>DNI receptor: <span id="dniInAct"></span></p>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button id="printButton">Imprimir document</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuració inicial
+        const canvas = document.getElementById('signatureCanvas');
+        const ctx = canvas.getContext('2d');
+        const signatureImage = document.getElementById('signatureImage');
+        const photoInAct = document.getElementById('photoInAct');
+        let isDrawing = false;
+        let dniValue = '';
+        let photoData = '';
+        let cameraReady = false;
+        
+        // Establir data actual
+        const today = new Date();
+        const dateInput = document.getElementById('currentDate');
+        dateInput.contentEditable = true;
+        dateInput.style.border = '1px solid #ddd';
+        dateInput.style.padding = '5px';
+        dateInput.style.borderRadius = '4px';
+        dateInput.style.width = '150px';
+        dateInput.style.textAlign = 'center';
+        
+        // Configuració del canvas
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#000';
+        
+        // Funcions de dibuix
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        // Event listeners per dibuix
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+        
+        // Event listeners per dispositius tàctils
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            startDrawing(e);
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            draw(e);
+        });
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            stopDrawing();
+        });
+        
+        // Esborrar firma
+        document.getElementById('clearSignature').addEventListener('click', () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureImage.style.display = 'none';
+            photoInAct.style.display = 'none';
+        });
+        
+        // Sol·licitar permís de càmera abans de començar
+        async function requestCameraPermission() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                // Tancar la càmera immediatament
+                stream.getTracks().forEach(track => track.stop());
+                
+                cameraReady = true;
+                return true;
+            } catch (err) {
+                console.error('Error accedint a la càmera:', err);
+                return false;
+            }
+        }
+        
+        // Fer foto de forma automàtica i discreta
+        document.getElementById('takePhoto').addEventListener('click', async () => {
+            if (!cameraReady) {
+                alert('Cal autoritzar la càmera abans de confirmar la entrega.');
+                return;
+            }
+            
+            try {
+                // Iniciar la càmera
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    } 
+                });
+                
+                // Crear element de video ocult
+                const video = document.createElement('video');
+                video.srcObject = stream;
+                video.play();
+                video.style.display = 'none';
+                
+                document.body.appendChild(video);
+                
+                // Esperar a que el video estigui preparat
+                video.onloadedmetadata = () => {
+                    setTimeout(() => {
+                        // Crear canvas per capturar la foto
+                        const tempCanvas = document.createElement('canvas');
+                        tempCanvas.width = video.videoWidth;
+                        tempCanvas.height = video.videoHeight;
+                        const tempCtx = tempCanvas.getContext('2d');
+                        tempCtx.drawImage(video, 0, 0);
+                        
+                        // Guardar dades de la foto
+                        photoData = tempCanvas.toDataURL('image/png');
+                        
+                        // Crear elements d'imatge per imprimir
+                        const photoImg = document.createElement('img');
+                        photoImg.src = photoData;
+                        photoImg.id = 'photoInAct';
+                        photoImg.style.display = 'none';
+                        document.querySelector('.signature-area').appendChild(photoImg);
+                        
+                        // Convertir firma a imagen
+                        signatureImage.src = canvas.toDataURL();
+                        signatureImage.style.display = 'block';
+                        
+                        // Tancar la càmera
+                        stream.getTracks().forEach(track => track.stop());
+                        
+                        // Eliminar elements temporals
+                        document.body.removeChild(video);
+                        
+                        // Mostrar missatge de confirmació
+                        alert('Entrega confirmada. Gràcies.');
+                    }, 1000); // 1 segon per capturar la foto
+                };
+            } catch (err) {
+                console.error('Error accedint a la càmera:', err);
+                alert('No s\'ha pogut accedir a la càmera. Asseguri\'t de tenir permisos.');
+            }
+        });
+        
+        // Actualitzar DNI en l'acta
+        document.getElementById('dniInput').addEventListener('input', (e) => {
+            dniValue = e.target.value;
+            document.getElementById('dniInAct').textContent = dniValue;
+        });
+        
+        // Imprimir document
+        document.getElementById('printButton').addEventListener('click', () => {
+            // Convertir firma a imagen abans d'imprimir
+            signatureImage.src = canvas.toDataURL();
+            
+            // Si tenim foto, afegir-la al document
+            if (photoData) {
+                photoInAct.src = photoData;
+                photoInAct.style.display = 'block';
+            }
+            
+            window.print();
+        });
+        
+        // Actualitzar dades del receptor en temps real
+        document.getElementById('receiverName').addEventListener('input', (e) => {
+            document.getElementById('receiverNameInAct').textContent = e.target.value;
+        });
+        
+        document.getElementById('receiverPosition').addEventListener('input', (e) => {
+            document.getElementById('receiverPositionInAct').textContent = e.target.value;
+        });
+        
+        document.getElementById('receiverEntity').addEventListener('input', (e) => {
+            document.getElementById('receiverEntityInAct').textContent = e.target.value;
+        });
+        
+        // Sol·licitar permís de càmera en carregar la pàgina
+        window.addEventListener('load', async () => {
+            const cameraPermission = document.createElement('div');
+            cameraPermission.style.position = 'fixed';
+            cameraPermission.style.top = '50%';
+            cameraPermission.style.left = '50%';
+            cameraPermission.style.transform = 'translate(-50%, -50%)';
+            cameraPermission.style.background = 'white';
+            cameraPermission.style.padding = '20px';
+            cameraPermission.style.borderRadius = '8px';
+            cameraPermission.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
+            cameraPermission.style.zIndex = '1000';
+            cameraPermission.innerHTML = `
+                <h3>Permis de càmera</h3>
+                <p>Aquest document necessita accés a la càmera per a la verificació de l'entrega.</p>
+                <div style="text-align: center; margin-top: 20px;">
+                    <button id="allowCamera">Permetre accés</button>
+                    <button id="denyCamera" style="margin-left: 10px; background: #e74c3c;">Denegar</button>
+                </div>
+            `;
+            document.body.appendChild(cameraPermission);
+            
+            document.getElementById('allowCamera').addEventListener('click', async () => {
+                const success = await requestCameraPermission();
+                if (success) {
+                    document.body.removeChild(cameraPermission);
+                } else {
+                    alert('No s\'ha pogut obtenir accés a la càmera.');
+                }
+            });
+            
+            document.getElementById('denyCamera').addEventListener('click', () => {
+                document.body.removeChild(cameraPermission);
+                alert('Sense accés a la càmera, no es podrà confirmar l\'entrega.');
+            });
+        });
+    </script>
+</body>
+</html>
